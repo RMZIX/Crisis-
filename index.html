@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WATAN 24 | بث مباشر</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;800&family=Oswald:wght@700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+background: #060609;
+font-family: ‘Cairo’, sans-serif;
+color: white;
+height: 100vh;
+overflow: hidden;
+display: flex;
+flex-direction: column;
+cursor: none;
+}
+
+/* ── TOP BAR ── */
+.top-bar {
+display: flex;
+justify-content: space-between;
+align-items: center;
+background: #07070f;
+padding: 8px 24px;
+border-bottom: 1px solid #1a1a30;
+flex-shrink: 0;
+z-index: 10;
+}
+.channel-logo {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 30px;
+letter-spacing: 4px;
+color: white;
+}
+.channel-logo span {
+color: #d4a017;
+}
+.top-center {
+display: flex;
+align-items: center;
+gap: 16px;
+}
+.live-badge {
+display: flex;
+align-items: center;
+gap: 7px;
+background: #b71c1c;
+padding: 4px 16px;
+font-family: ‘Oswald’, sans-serif;
+font-size: 14px;
+letter-spacing: 3px;
+animation: livePulse 2s infinite;
+}
+@keyframes livePulse {
+0%,100%{background:#b71c1c} 50%{background:#d32f2f}
+}
+.live-dot {
+width: 7px; height: 7px;
+background: white;
+border-radius: 50%;
+animation: blink 1s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.1} }
+.clock {
+font-family: ‘Oswald’, sans-serif;
+font-size: 18px;
+color: #999;
+letter-spacing: 2px;
+direction: ltr;
+}
+.temp-label {
+font-size: 12px;
+color: #555;
+letter-spacing: 1px;
+}
+
+/* ── MAIN AREA ── */
+.main-content {
+flex: 1;
+position: relative;
+overflow: hidden;
+}
+
+/* Studio BG — layered gradients + grid */
+.studio-bg {
+position: absolute;
+inset: 0;
+background:
+radial-gradient(ellipse at 20% 60%, rgba(10,25,60,0.9) 0%, transparent 55%),
+radial-gradient(ellipse at 80% 40%, rgba(60,10,10,0.5) 0%, transparent 50%),
+radial-gradient(ellipse at 50% 100%, rgba(212,160,23,0.08) 0%, transparent 50%),
+linear-gradient(180deg, #060612 0%, #0b0b20 60%, #100a08 100%);
+}
+
+/* Subtle grid lines for depth */
+.studio-grid {
+position: absolute;
+inset: 0;
+background-image:
+linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+background-size: 60px 60px;
+}
+
+/* Light rays from top */
+.light-ray {
+position: absolute;
+top: 0;
+width: 2px;
+height: 100%;
+background: linear-gradient(180deg, rgba(212,160,23,0.12) 0%, transparent 60%);
+pointer-events: none;
+}
+.light-ray:nth-child(1) { left: 25%; transform: rotate(-8deg); }
+.light-ray:nth-child(2) { left: 50%; }
+.light-ray:nth-child(3) { left: 75%; transform: rotate(8deg); }
+
+/* Desk — much more realistic */
+.desk-wrap {
+position: absolute;
+bottom: 95px;
+left: 50%;
+transform: translateX(-50%);
+width: 600px;
+}
+.desk-surface {
+width: 100%;
+height: 55px;
+background: linear-gradient(180deg, #1c1c3a 0%, #0e0e20 100%);
+border-top: 2px solid #d4a017;
+border-radius: 60% 60% 0 0 / 25px 25px 0 0;
+box-shadow:
+0 -8px 40px rgba(212,160,23,0.12),
+0 -2px 0 rgba(212,160,23,0.3),
+inset 0 1px 0 rgba(255,255,255,0.05);
+position: relative;
+}
+.desk-reflection {
+position: absolute;
+top: 4px; left: 20%; right: 20%;
+height: 1px;
+background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+}
+/* Screen glow on desk */
+.desk-glow {
+position: absolute;
+top: -30px; left: 50%;
+transform: translateX(-50%);
+width: 200px; height: 30px;
+background: radial-gradient(ellipse, rgba(100,140,255,0.15) 0%, transparent 70%);
+}
+
+/* Backdrop logo behind anchor position */
+.backdrop {
+position: absolute;
+bottom: 145px;
+left: 50%;
+transform: translateX(-50%);
+text-align: center;
+opacity: 0.06;
+pointer-events: none;
+}
+.backdrop-text {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 120px;
+letter-spacing: 20px;
+color: white;
+line-height: 1;
+}
+
+/* ── WATERMARK ── */
+.watermark {
+position: absolute;
+top: 16px; right: 20px;
+display: flex;
+flex-direction: column;
+align-items: flex-end;
+gap: 1px;
+}
+.wm-logo {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 32px;
+letter-spacing: 3px;
+color: #d4a017;
+text-shadow: 0 0 20px rgba(212,160,23,0.5);
+line-height: 1;
+}
+.wm-logo span { color: rgba(255,255,255,0.7); }
+.wm-sub {
+font-family: ‘Oswald’, sans-serif;
+font-size: 10px;
+letter-spacing: 4px;
+color: rgba(255,255,255,0.3);
+}
+
+/* ── LOWER THIRD ── */
+.lower-third {
+position: absolute;
+bottom: 95px;
+left: 0; right: 0;
+}
+.breaking-banner {
+background: linear-gradient(90deg, #b71c1c 0%, #c62828 100%);
+padding: 8px 20px;
+display: flex;
+align-items: center;
+gap: 14px;
+transform: translateY(100%);
+transition: transform 0.5s cubic-bezier(0.22,1,0.36,1);
+border-top: 1px solid rgba(255,255,255,0.1);
+}
+.breaking-banner.show { transform: translateY(0); }
+.breaking-label {
+background: white;
+color: #b71c1c;
+padding: 3px 12px;
+font-family: ‘Oswald’, sans-serif;
+font-size: 13px;
+letter-spacing: 2px;
+white-space: nowrap;
+flex-shrink: 0;
+}
+.headline-text {
+font-size: 15px;
+font-weight: 600;
+flex: 1;
+line-height: 1.4;
+}
+
+/* ── TICKER ── */
+.ticker-bar {
+background: #07070f;
+border-top: 2px solid #d4a017;
+height: 36px;
+display: flex;
+align-items: center;
+overflow: hidden;
+flex-shrink: 0;
+}
+.ticker-label {
+background: #d4a017;
+color: #07070f;
+font-family: ‘Oswald’, sans-serif;
+font-size: 13px;
+letter-spacing: 2px;
+padding: 0 16px;
+height: 100%;
+display: flex;
+align-items: center;
+white-space: nowrap;
+flex-shrink: 0;
+}
+.ticker-track {
+overflow: hidden;
+flex: 1;
+height: 100%;
+position: relative;
+}
+.ticker-content {
+display: flex;
+align-items: center;
+height: 100%;
+white-space: nowrap;
+animation: tickerScroll 35s linear infinite;
+font-size: 13px;
+color: #ccc;
+gap: 0;
+}
+.ticker-content.crisis {
+color: #ef9a9a;
+font-weight: 700;
+animation-duration: 20s;
+}
+.ticker-content.fixed {
+color: #a5d6a7;
+animation-duration: 25s;
+}
+@keyframes tickerScroll {
+0%   { transform: translateX(-100%); }
+100% { transform: translateX(150%); }
+}
+.ticker-sep { margin: 0 28px; color: #d4a017; font-size: 10px; }
+
+/* ── OVERLAYS ── */
+.red-flash {
+position: absolute;
+inset: 0;
+background: rgba(183,28,28,0.07);
+pointer-events: none;
+opacity: 0;
+transition: opacity 0.4s;
+}
+.red-flash.show { opacity: 1; }
+
+.static-overlay {
+position: absolute;
+inset: 0;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.3s;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 200 200’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘n’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.85’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23n)’ opacity=‘0.5’/%3E%3C/svg%3E”);
+mix-blend-mode: screen;
+}
+.static-overlay.show {
+opacity: 0.15;
+animation: flicker 0.08s infinite;
+}
+@keyframes flicker {
+0%{opacity:0.10} 30%{opacity:0.20} 60%{opacity:0.08} 100%{opacity:0.18}
+}
+
+/* ── SIGNAL LOST ── */
+.signal-lost {
+position: absolute;
+inset: 0;
+background: #040406;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 0;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.5s;
+z-index: 20;
+}
+.signal-lost.show { opacity: 1; pointer-events: auto; }
+
+/* Color bars */
+.color-bars {
+display: flex;
+width: 100%;
+height: 40px;
+flex-shrink: 0;
+position: absolute;
+top: 0;
+}
+.color-bars div {
+flex: 1;
+opacity: 0.7;
+}
+.cb1{background:#c8c800} .cb2{background:#00c8c8} .cb3{background:#00c800}
+.cb4{background:#c800c8} .cb5{background:#c80000} .cb6{background:#0000c8} .cb7{background:#c8c8c8}
+
+/* Scanlines */
+.scanlines {
+position: absolute;
+inset: 0;
+background: repeating-linear-gradient(
+0deg,
+transparent,
+transparent 2px,
+rgba(0,0,0,0.4) 2px,
+rgba(0,0,0,0.4) 4px
+);
+pointer-events: none;
+}
+
+.signal-main {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 14px;
+z-index: 1;
+}
+.signal-title {
+font-family: ‘Oswald’, sans-serif;
+font-size: 52px;
+letter-spacing: 6px;
+color: white;
+text-shadow: 0 0 30px rgba(255,255,255,0.3);
+animation: glitch 2s infinite;
+}
+@keyframes glitch {
+0%,90%,100%{text-shadow: 0 0 30px rgba(255,255,255,0.3); transform:translateX(0)}
+92%{text-shadow: -3px 0 #f00, 3px 0 #0ff; transform:translateX(-2px)}
+94%{text-shadow: 3px 0 #f00, -3px 0 #0ff; transform:translateX(2px)}
+96%{transform:translateX(0)}
+}
+.signal-arabic {
+font-size: 18px;
+color: #666;
+letter-spacing: 2px;
+}
+.signal-code {
+font-family: ‘Oswald’, sans-serif;
+font-size: 12px;
+color: #333;
+letter-spacing: 4px;
+margin-top: 8px;
+}
+
+/* ── CHAT POPUP ── */
+.chat-popup {
+position: absolute;
+top: 16px; left: 16px;
+background: #0f0f1e;
+border: 1px solid #1e1e3a;
+border-radius: 14px;
+width: 290px;
+box-shadow: 0 16px 50px rgba(0,0,0,0.7);
+transform: translateX(-340px);
+transition: transform 0.6s cubic-bezier(0.22,1,0.36,1);
+direction: rtl;
+overflow: hidden;
+z-index: 10;
+}
+.chat-popup.show { transform: translateX(0); }
+
+.chat-header {
+background: linear-gradient(135deg, #1a1a30, #12122a);
+padding: 11px 14px;
+display: flex;
+align-items: center;
+gap: 9px;
+border-bottom: 1px solid #222240;
+}
+.wa-icon {
+width: 26px; height: 26px;
+background: #25d366;
+border-radius: 50%;
+display: flex; align-items: center; justify-content: center;
+font-size: 13px;
+flex-shrink: 0;
+}
+.chat-title { font-size: 13px; font-weight: 700; color: #d4a017; }
+.chat-sub { font-size: 10px; color: #555; margin-top: 1px; }
+
+.chat-messages {
+padding: 12px;
+display: flex;
+flex-direction: column;
+gap: 9px;
+max-height: 260px;
+overflow-y: auto;
+}
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-thumb { background: #2a2a4a; border-radius: 2px; }
+
+.msg {
+padding: 8px 12px;
+border-radius: 10px;
+font-size: 12px;
+line-height: 1.55;
+max-width: 88%;
+opacity: 0;
+transform: translateY(8px);
+transition: all 0.35s ease;
+}
+.msg.show { opacity: 1; transform: translateY(0); }
+.msg.recv {
+background: #181830;
+color: #ddd;
+align-self: flex-start;
+border-bottom-right-radius: 3px;
+}
+.msg.sent {
+background: #112211;
+color: #ddd;
+align-self: flex-end;
+border-bottom-left-radius: 3px;
+}
+.msg.danger {
+background: #2a0a0a;
+color: #ef9a9a;
+border: 1px solid rgba(239,154,154,0.2);
+}
+.msg-sender { font-weight: 700; font-size: 11px; color: #d4a017; margin-bottom: 3px; }
+.msg-time { font-size: 10px; color: #444; margin-top: 3px; text-align: left; direction: ltr; }
+
+/* ── CORRECTION BANNER ── */
+.correction-wrap {
+position: absolute;
+top: 0; left: 0; right: 0;
+transform: translateY(-100%);
+transition: transform 0.6s cubic-bezier(0.22,1,0.36,1);
+z-index: 15;
+background: linear-gradient(135deg, #071a07, #0a200a);
+border-bottom: 3px solid #2e7d32;
+padding: 18px 30px;
+display: flex;
+align-items: flex-start;
+gap: 16px;
+}
+.correction-wrap.show { transform: translateY(0); }
+.correction-icon {
+font-size: 28px;
+flex-shrink: 0;
+margin-top: 2px;
+}
+.correction-body {}
+.correction-title {
+font-family: ‘Tajawal’, sans-serif;
+font-size: 15px;
+font-weight: 800;
+color: #66bb6a;
+margin-bottom: 6px;
+}
+.correction-text {
+font-size: 13px;
+color: #aaa;
+line-height: 1.7;
+}
+
+/* ── STAGE PILL ── */
+.stage-pill {
+position: absolute;
+top: 14px;
+left: 50%;
+transform: translateX(-50%) translateY(-60px);
+background: rgba(8,8,20,0.92);
+border: 1px solid rgba(212,160,23,0.4);
+padding: 6px 22px;
+font-family: ‘Oswald’, sans-serif;
+font-size: 13px;
+letter-spacing: 2px;
+color: #d4a017;
+white-space: nowrap;
+transition: transform 0.5s cubic-bezier(0.22,1,0.36,1);
+z-index: 12;
+}
+.stage-pill.show { transform: translateX(-50%) translateY(0); }
+
+/* ── KEYBOARD HINT ── */
+.kb-hint {
+position: absolute;
+bottom: 8px;
+right: 16px;
+font-family: ‘Oswald’, sans-serif;
+font-size: 11px;
+letter-spacing: 1px;
+color: rgba(255,255,255,0.12);
+direction: ltr;
+z-index: 5;
+}
+.kb-hint kbd {
+background: rgba(255,255,255,0.07);
+border: 1px solid rgba(255,255,255,0.1);
+padding: 1px 5px;
+border-radius: 3px;
+font-size: 10px;
+}
+</style>
+
+</head>
+<body>
+
+<!-- TOP BAR -->
+
+<div class="top-bar">
+  <div class="channel-logo">WATAN<span>24</span></div>
+  <div class="top-center">
+    <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+  </div>
+  <div class="clock" id="clock">00:00:00</div>
+</div>
+
+<!-- MAIN -->
+
+<div class="main-content" id="mainContent">
+
+  <!-- Backgrounds -->
+
+  <div class="studio-bg"></div>
+  <div class="studio-grid"></div>
+  <div class="light-ray"></div>
+  <div class="light-ray"></div>
+  <div class="light-ray"></div>
+
+  <!-- Overlays -->
+
+  <div class="red-flash" id="redFlash"></div>
+  <div class="static-overlay" id="staticOverlay"></div>
+
+  <!-- Backdrop -->
+
+  <div class="backdrop">
+    <div class="backdrop-text">W24</div>
+  </div>
+
+  <!-- Desk -->
+
+  <div class="desk-wrap">
+    <div class="desk-surface">
+      <div class="desk-reflection"></div>
+      <div class="desk-glow"></div>
+    </div>
+  </div>
+
+  <!-- Watermark -->
+
+  <div class="watermark">
+    <div class="wm-logo">WATAN<span>24</span></div>
+    <div class="wm-sub">LIVE BROADCAST</div>
+  </div>
+
+  <!-- Stage pill -->
+
+  <div class="stage-pill" id="stagePill">STAGE 1 — NORMAL BROADCAST</div>
+
+  <!-- Breaking banner -->
+
+  <div class="lower-third">
+    <div class="breaking-banner" id="breakingBanner">
+      <div class="breaking-label">BREAKING</div>
+      <div class="headline-text" id="headlineText">تابعوا آخر المستجدات على قناة WATAN 24</div>
+    </div>
+  </div>
+
+  <!-- Signal Lost -->
+
+  <div class="signal-lost" id="signalLost">
+    <div class="color-bars">
+      <div class="cb1"></div><div class="cb2"></div><div class="cb3"></div>
+      <div class="cb4"></div><div class="cb5"></div><div class="cb6"></div><div class="cb7"></div>
+    </div>
+    <div class="scanlines"></div>
+    <div class="signal-main">
+      <div class="signal-title">NO SIGNAL</div>
+      <div class="signal-arabic">انقطع البث — يُرجى الانتظار</div>
+      <div class="signal-code">ERR · FEED INTERRUPTED · CODE 0x4E</div>
+    </div>
+  </div>
+
+  <!-- Chat popup -->
+
+  <div class="chat-popup" id="chatPopup">
+    <div class="chat-header">
+      <div class="wa-icon">💬</div>
+      <div>
+        <div class="chat-title">مجموعة التحرير الداخلية</div>
+        <div class="chat-sub">WATAN 24 — Editorial Team</div>
+      </div>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+  </div>
+
+  <!-- Correction banner -->
+
+  <div class="correction-wrap" id="correctionWrap">
+    <div class="correction-icon">✅</div>
+    <div class="correction-body">
+      <div class="correction-title">تصحيح رسمي — WATAN 24 Official Statement</div>
+      <div class="correction-text">
+        نعتذر لمشاهدينا الكرام — الخبر المتعلق بإقالة وزير الصحة كان خاطئاً ومصدره غير موثوق.<br>
+        الوزير بخير ولم يُقال. سيُفتح تحقيق داخلي فوري وستُعزَّز آليات التحقق من المصادر.
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyboard hint -->
+
+  <div class="kb-hint">
+    <kbd>1</kbd> Normal &nbsp;
+    <kbd>2</kbd> Breaking &nbsp;
+    <kbd>3</kbd> Chaos &nbsp;
+    <kbd>4</kbd> No Signal &nbsp;
+    <kbd>5</kbd> Fix &nbsp;
+    <kbd>0</kbd> Reset
+  </div>
+
+</div>
+
+<!-- TICKER -->
+
+<div class="ticker-bar">
+  <div class="ticker-label">BREAKING</div>
+  <div class="ticker-track">
+    <div class="ticker-content" id="tickerContent">
+      <span>الجزائر: انعقاد الجلسة البرلمانية الأسبوعية في العاصمة</span>
+      <span class="ticker-sep">◆</span>
+      <span>أسواق النفط تشهد استقراراً نسبياً في التداولات الصباحية</span>
+      <span class="ticker-sep">◆</span>
+      <span>المنتخب الوطني يستعد لمباراة التصفيات المرتقبة</span>
+      <span class="ticker-sep">◆</span>
+      <span>وزارة التعليم تُعلن نتائج مسابقة التوظيف لهذا الموسم</span>
+      <span class="ticker-sep">◆</span>
+      <span>الطقس: درجات حرارة معتدلة على أغلب الولايات الشمالية</span>
+      <span class="ticker-sep">◆</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// Clock
+function updateClock() {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('en-GB', {hour12:false});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Chat data
+const msgs = [
+  { sender:'سامي — مراسل ميداني', text:'عندي خبر عاجل: وزير الصحة استقال! مصدر خاص موثوق 100%', type:'recv', time:'14:22' },
+  { sender:'نادية — رئيسة التحرير', text:'انشره على الهواء فوراً! لا تنتظر — سبقنا الجميع', type:'sent', time:'14:22' },
+  { sender:'كريم — مدقق الأخبار', text:'⚠️ لم أتحقق من المصدر بعد! الرجاء الانتظار!', type:'recv danger', time:'14:23' },
+  { sender:'نادية — رئيسة التحرير', text:'فات الأوان... المذيع نشر الخبر على الهواء 😱', type:'sent danger', time:'14:24' },
+  { sender:'كريم — مدقق الأخبار', text:'الوزير يرد على تويتر الآن — الخبر كاذب تماماً 🚨', type:'recv danger', time:'14:25' },
+];
+
+function showMsgs(data) {
+  const c = document.getElementById('chatMessages');
+  c.innerHTML = '';
+  data.forEach((m, i) => {
+    setTimeout(() => {
+      const d = document.createElement('div');
+      d.className = `msg ${m.type}`;
+      d.innerHTML = `<div class="msg-sender">${m.sender}</div>${m.text}<div class="msg-time">${m.time}</div>`;
+      c.appendChild(d);
+      requestAnimationFrame(() => setTimeout(() => d.classList.add('show'), 30));
+      c.scrollTop = c.scrollHeight;
+    }, i * 750);
+  });
+}
+
+function reset() {
+  ['breakingBanner','chatPopup','correctionWrap','signalLost'].forEach(id => {
+    document.getElementById(id).classList.remove('show');
+  });
+  ['redFlash','staticOverlay'].forEach(id => {
+    document.getElementById(id).classList.remove('show');
+  });
+  document.getElementById('stagePill').classList.remove('show');
+  const t = document.getElementById('tickerContent');
+  t.className = 'ticker-content';
+  t.innerHTML = `
+    <span>الجزائر: انعقاد الجلسة البرلمانية الأسبوعية في العاصمة</span>
+    <span class="ticker-sep">◆</span>
+    <span>أسواق النفط تشهد استقراراً نسبياً</span>
+    <span class="ticker-sep">◆</span>
+    <span>المنتخب الوطني يستعد للتصفيات</span>
+    <span class="ticker-sep">◆</span>
+    <span>وزارة التعليم تُعلن نتائج مسابقة التوظيف</span>
+    <span class="ticker-sep">◆</span>
+  `;
+}
+
+function setStage(n) {
+  reset();
+  const pill = document.getElementById('stagePill');
+  const banner = document.getElementById('breakingBanner');
+  const headline = document.getElementById('headlineText');
+  const ticker = document.getElementById('tickerContent');
+
+  setTimeout(() => {
+    if (n === 0) return;
+    pill.classList.add('show');
+
+    if (n === 1) {
+      pill.textContent = 'STAGE 1 — NORMAL BROADCAST';
+      banner.classList.add('show');
+      headline.textContent = 'تابعوا آخر المستجدات على قناة WATAN 24';
+    }
+
+    else if (n === 2) {
+      pill.textContent = 'STAGE 2 — FALSE REPORT AIRED';
+      document.getElementById('redFlash').classList.add('show');
+      banner.classList.add('show');
+      headline.textContent = '🔴 عاجل: مصادر خاصة تؤكد إقالة وزير الصحة فجأة دون توضيح رسمي';
+      ticker.className = 'ticker-content crisis';
+      ticker.innerHTML = `
+        <span>⚡ عاجل: إقالة وزير الصحة — WATAN 24 تنفرد بالخبر</span>
+        <span class="ticker-sep">◆</span>
+        <span>مصادر خاصة تؤكد تعيين خلف للوزير خلال ساعات</span>
+        <span class="ticker-sep">◆</span>
+        <span>الحكومة لم تُعلق بعد — تابعونا للمزيد</span>
+        <span class="ticker-sep">◆</span>
+      `;
+    }
+
+    else if (n === 3) {
+      pill.textContent = 'STAGE 3 — INTERNAL CHAOS';
+      document.getElementById('redFlash').classList.add('show');
+      document.getElementById('staticOverlay').classList.add('show');
+      banner.classList.add('show');
+      headline.textContent = '⚠️ الوزير ينفي الخبر عبر تويتر — القناة في حالة ارتباك';
+      ticker.className = 'ticker-content crisis';
+      ticker.innerHTML = `
+        <span>🚨 وزير الصحة: "أنا في مكتبي — الخبر مختلق وكاذب تماماً"</span>
+        <span class="ticker-sep">◆</span>
+        <span>مصادر داخل WATAN 24: حدث خلط في مراسلات التحرير الداخلية</span>
+        <span class="ticker-sep">◆</span>
+        <span>الجمهور يُغرق منصات القناة بتساؤلات عن مصدر الخبر</span>
+        <span class="ticker-sep">◆</span>
+      `;
+      document.getElementById('chatPopup').classList.add('show');
+      showMsgs(msgs);
+    }
+
+    else if (n === 4) {
+      pill.textContent = 'STAGE 4 — SIGNAL LOST';
+      document.getElementById('staticOverlay').classList.add('show');
+      document.getElementById('signalLost').classList.add('show');
+      ticker.className = 'ticker-content crisis';
+      ticker.innerHTML = `
+        <span>📡 نعتذر — WATAN 24 تشهد خللاً تقنياً طارئاً</span>
+        <span class="ticker-sep">◆</span>
+        <span>يُرجى المتابعة عبر موقعنا الإلكتروني حتى عودة البث</span>
+        <span class="ticker-sep">◆</span>
+      `;
+    }
+
+    else if (n === 5) {
+      pill.textContent = 'STAGE 5 — CRISIS MANAGED';
+      document.getElementById('correctionWrap').classList.add('show');
+      banner.classList.add('show');
+      headline.textContent = '✅ بيان رسمي — WATAN 24 تعتذر وتُطلق تحقيقاً داخلياً فورياً';
+      ticker.className = 'ticker-content fixed';
+      ticker.innerHTML = `
+        <span>✅ WATAN 24 تعتذر رسمياً وتُصحح الخبر الخاطئ عن وزير الصحة</span>
+        <span class="ticker-sep">◆</span>
+        <span>رئيسة التحرير: سيُفتح تحقيق داخلي وستُطبَّق إجراءات التحقق المعززة</span>
+        <span class="ticker-sep">◆</span>
+        <span>الدرس: لا نشر دون توثيق — مبدأ ثلاثة مصادر مستقلة إلزامي</span>
+        <span class="ticker-sep">◆</span>
+      `;
+    }
+  }, 80);
+}
+
+// Keyboard controls
+document.addEventListener('keydown', e => {
+  const map = {'1':1,'2':2,'3':3,'4':4,'5':5,'0':0};
+  if (e.key in map) setStage(map[e.key]);
+});
+
+// Start
+setStage(1);
+</script>
+
+</body>
+</html>
