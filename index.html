@@ -545,6 +545,67 @@ padding: 1px 5px;
 border-radius: 3px;
 font-size: 10px;
 }
+
+/* ── TOGGLE BUTTON ── */
+.toggle-btn {
+position: absolute;
+bottom: 8px;
+left: 16px;
+background: rgba(212,160,23,0.12);
+border: 1px solid rgba(212,160,23,0.25);
+color: #d4a017;
+font-family: ‘Oswald’, sans-serif;
+font-size: 11px;
+letter-spacing: 2px;
+padding: 5px 12px;
+cursor: pointer;
+z-index: 20;
+transition: all 0.2s;
+border-radius: 3px;
+}
+.toggle-btn:hover { background: rgba(212,160,23,0.22); }
+
+/* ── TOUCH CONTROLS ── */
+.touch-controls {
+position: absolute;
+bottom: 36px;
+left: 50%;
+transform: translateX(-50%);
+display: flex;
+gap: 8px;
+z-index: 20;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.3s;
+flex-wrap: nowrap;
+}
+.touch-controls.visible {
+opacity: 1;
+pointer-events: auto;
+}
+.touch-btn {
+background: rgba(10,10,25,0.88);
+border: 1px solid rgba(255,255,255,0.1);
+color: white;
+font-family: ‘Cairo’, sans-serif;
+font-size: 11px;
+padding: 10px 12px;
+border-radius: 8px;
+cursor: pointer;
+transition: all 0.18s;
+white-space: nowrap;
+text-align: center;
+line-height: 1.4;
+-webkit-tap-highlight-color: transparent;
+backdrop-filter: blur(6px);
+}
+.touch-btn:active { transform: scale(0.93); }
+.touch-btn.t-normal  { border-color: rgba(255,255,255,0.15); }
+.touch-btn.t-crisis  { border-color: rgba(183,28,28,0.5); color: #ef9a9a; }
+.touch-btn.t-chaos   { border-color: rgba(142,68,173,0.5); color: #ce93d8; }
+.touch-btn.t-signal  { border-color: rgba(100,100,200,0.4); color: #90caf9; }
+.touch-btn.t-fix     { border-color: rgba(46,125,50,0.5); color: #a5d6a7; }
+.touch-btn.t-reset   { border-color: rgba(255,255,255,0.07); color: #555; }
 </style>
 
 </head>
@@ -662,6 +723,21 @@ font-size: 10px;
     <kbd>4</kbd> No Signal &nbsp;
     <kbd>5</kbd> Fix &nbsp;
     <kbd>0</kbd> Reset
+  </div>
+
+  <!-- Toggle button -->
+
+<button class="toggle-btn" id="toggleBtn" onclick="toggleControls()">⊞ CONTROLS</button>
+
+  <!-- Touch controls -->
+
+  <div class="touch-controls" id="touchControls">
+    <button class="touch-btn t-normal"  ontouchstart="" onclick="setStage(1)">▶<br>بث عادي</button>
+    <button class="touch-btn t-crisis"  ontouchstart="" onclick="setStage(2)">⚡<br>خبر خاطئ</button>
+    <button class="touch-btn t-chaos"   ontouchstart="" onclick="setStage(3)">🔥<br>فوضى</button>
+    <button class="touch-btn t-signal"  ontouchstart="" onclick="setStage(4)">📡<br>انقطاع</button>
+    <button class="touch-btn t-fix"     ontouchstart="" onclick="setStage(5)">✅<br>حل الأزمة</button>
+    <button class="touch-btn t-reset"   ontouchstart="" onclick="setStage(0)">↺<br>إعادة</button>
   </div>
 
 </div>
@@ -829,6 +905,23 @@ document.addEventListener('keydown', e => {
   const map = {'1':1,'2':2,'3':3,'4':4,'5':5,'0':0};
   if (e.key in map) setStage(map[e.key]);
 });
+
+// Toggle touch controls
+let controlsVisible = false;
+function toggleControls() {
+  controlsVisible = !controlsVisible;
+  const tc = document.getElementById('touchControls');
+  const tb = document.getElementById('toggleBtn');
+  if (controlsVisible) {
+    tc.classList.add('visible');
+    tb.textContent = '✕ CONTROLS';
+    tb.style.background = 'rgba(212,160,23,0.22)';
+  } else {
+    tc.classList.remove('visible');
+    tb.textContent = '⊞ CONTROLS';
+    tb.style.background = 'rgba(212,160,23,0.12)';
+  }
+}
 
 // Start
 setStage(1);
